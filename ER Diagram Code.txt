@@ -1,0 +1,47 @@
+erDiagram
+    USERS {
+        int user_id PK
+        varchar full_name
+        varchar email UK
+        varchar phone UK
+        varchar role
+        timestamp created_at
+    }
+
+    VEHICLES {
+        int vehicle_id PK
+        int driver_id FK
+        varchar license_plate UK
+        varchar model
+        smallint seats
+        boolean is_active
+    }
+
+    TRIPS {
+        int trip_id PK
+        int rider_id FK
+        int driver_id FK
+        int vehicle_id FK
+        varchar pickup_location
+        varchar dropoff_location
+        numeric distance_km
+        numeric fare_amount
+        varchar status
+        timestamp requested_at
+        timestamp completed_at
+    }
+
+    PAYMENTS {
+        int payment_id PK
+        int trip_id FK
+        numeric amount
+        varchar method
+        varchar payment_status
+        timestamp paid_at
+    }
+
+    USERS ||--o{ VEHICLES : "owns (driver_id)"
+    USERS ||--o{ TRIPS : "books (rider_id)"
+    USERS ||--o{ TRIPS : "drives (driver_id)"
+    VEHICLES ||--o{ TRIPS : "used_in (vehicle_id)"
+    TRIPS ||--o{ PAYMENTS : "settles (trip_id)"

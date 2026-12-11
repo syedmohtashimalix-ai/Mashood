@@ -1,0 +1,51 @@
+-- Users table: stores riders, drivers, and admins
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    phone VARCHAR(30) UNIQUE NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('rider', 'driver', 'admin')),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Vehicles table: linked to a driver in users
+CREATE TABLE vehicles (
+    vehicle_id SERIAL PRIMARY KEY,
+    driver_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    license_plate VARCHAR(25) UNIQUE NOT NULL,
+    model VARCHAR(80) NOT NULL,
+    seats SMALLINT NOT NULL CHECK (seats BETWEEN 1 AND 8),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- Trips table: core transaction linking rider, driver, and vehicle
+CREATE TABLE trips (
+    trip_id SERIAL PRIMARY KEY,
+    rider_id INT NOT NULL REFERENCES users(user_id),
+    driver_id INT NOT NULL REFERENCES users(user_id),
+    vehicle_id INT NOT NULL REFERENCES vehicles(vehicle_id),
+    pickup_location VARCHAR(200) NOT NULL,
+    dropoff_location VARCHAR(200) NOT NULL,
+    distance_km NUMERIC(6, 2) NOT NULL CHECK (distance_km > 0),
+    fare_amount NUMERIC(8, 2) NOT NULL CHECK (fare_amount >= 0),
+    status VARCHAR(20) NOT NULL CHECK (status IN ('requested', 'ongoing', 'completed', 'cancelled')),
+    requested_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMP NULL,
+    CONSTRAINT chk_trip_times CHECK (completed_at IS NULL OR completed_at >= requested_at),
+    CONSTRAINT chk_distinct_rider_driver CHECK (rider_id <> driver_id)
+);
+
+-- Payments table: tracks payment attempts and settlements per trip
+CREATE TABLE payments (
+    payment_id SERIAL PRIMARY KEY,
+    trip_id INT NOT NULL REFERENCES trips(trip_id) ON DELETE CASCADE,
+    amount NUMERIC(8, 2) NOT NULL CHECK (amount >= 0),
+    method VARCHAR(20) NOT NULL CHECK (method IN ('card', 'cash', 'wallet')),
+    payment_status VARCHAR(20) NOT NULL CHECK (payment_status IN ('pending', 'paid', 'refunded')),
+    paid_at TIMESTAMP NULL
+);
+
+-- Performance indexes for frequent filters and joins
+CREATE INDEX idx_trips_driver_status ON trips(driver_id, status);
+CREATE INDEX idx_trips_rider_requested ON trips(rider_id, requested_at);
+CREATE INDEX idx_payments_trip_status ON payments(trip_id, payment_status);

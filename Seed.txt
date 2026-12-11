@@ -1,0 +1,25 @@
+-- Seed sample users (riders and drivers)
+INSERT INTO users (full_name, email, phone, role) VALUES
+('Ali Khan', 'ali.khan@example.com', '+49151000001', 'rider'),
+('Sara Weber', 'sara.weber@example.com', '+49151000002', 'rider'),
+('Jonas Meier', 'jonas.meier@example.com', '+49151000003', 'driver'),
+('Tariq Mahmood', 'tariq.m@example.com', '+49151000004', 'driver');
+
+-- Seed vehicles assigned to drivers
+INSERT INTO vehicles (driver_id, license_plate, model, seats) VALUES
+(3, 'H-RS-101', 'VW ID.4', 4),
+(4, 'H-RS-202', 'Toyota Corolla Hybrid', 4);
+
+-- Seed trips with valid timestamps (completed_at >= requested_at)
+INSERT INTO trips (rider_id, driver_id, vehicle_id, pickup_location, dropoff_location, distance_km, fare_amount, status, requested_at, completed_at) VALUES
+(1, 3, 1, 'Hannover Hbf', 'Hannover Airport', 12.40, 28.50, 'completed', CURRENT_TIMESTAMP - INTERVAL '2 hours 25 minutes', CURRENT_TIMESTAMP - INTERVAL '2 hours'),
+(2, 4, 2, 'Linden Markt', 'Kroepcke', 3.80, 11.20, 'completed', CURRENT_TIMESTAMP - INTERVAL '1 hour 15 minutes', CURRENT_TIMESTAMP - INTERVAL '1 hour'),
+(1, 3, 1, 'Maschsee Nord', 'List', 5.10, 14.00, 'ongoing', CURRENT_TIMESTAMP - INTERVAL '15 minutes', NULL),
+(2, 4, 2, 'Bahnhofstrasse', 'Expo Plaza', 7.50, 19.00, 'cancelled', CURRENT_TIMESTAMP - INTERVAL '40 minutes', NULL);
+
+-- Seed payment records linked to trips
+INSERT INTO payments (trip_id, amount, method, payment_status, paid_at) VALUES
+(1, 28.50, 'card', 'paid', CURRENT_TIMESTAMP - INTERVAL '2 hours'),
+(2, 11.20, 'wallet', 'paid', CURRENT_TIMESTAMP - INTERVAL '1 hour'),
+(3, 14.00, 'card', 'pending', NULL),
+(4, 19.00, 'card', 'refunded', NULL);
